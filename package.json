@@ -1,0 +1,26 @@
+{
+  "name": "outlands-web",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev",
+    "dev:wiki": "astro dev --root wiki --port 4322",
+    "start": "astro dev",
+    "build": "npm run build:site && npm run build:wiki && node scripts/assemble-site.mjs",
+    "build:site": "astro build",
+    "build:wiki": "astro build --root wiki",
+    "preview": "astro preview",
+    "check": "astro check && astro check --root wiki",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.3.6",
+    "sharp": "^0.35.3",
+    "starlight-theme-mdbook": "^0.1.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,62 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { downloadCopy, type Locale } from '../i18n/site';
+
+interface Props {
+	locale?: Locale;
+	mode?: 'download' | 'versions';
+}
+
+const { locale = 'zh-CN', mode = 'download' } = Astro.props;
+const copy = downloadCopy[locale];
+const title = mode === 'versions' ? copy.versionsTitle : copy.title;
+const description = mode === 'versions' ? copy.versionsDescription : copy.description;
+---
+
+<BaseLayout title={title} description={description} locale={locale} mainClass="download-page">
+	<section class="page-head">
+		<p class="kicker">{copy.kicker}</p>
+		<h1>{title}</h1>
+		<p class="lede">{mode === 'versions' ? copy.versionsDescription : copy.lede}</p>
+		<div class="metadata-note">
+			<p><strong>{copy.metadata}</strong> · <a href="https://updates.arcseekers.com/release-index.json" target="_blank" rel="noreferrer">release-index.json</a></p>
+			<p>{copy.metadataNote}</p>
+		</div>
+	</section>
+
+	<div data-download-app data-mode={mode} data-locale={locale}>
+		<p class="status" data-status role="status" aria-live="polite">{copy.loading}</p>
+
+		{
+			mode === 'versions' && (
+				<div class="filters" data-filter-panel hidden>
+					<label>
+						{copy.filterLabel}
+						<select data-channel-filter>
+							<option value="all">{copy.all}</option>
+							<option value="stable">{copy.stable}</option>
+							<option value="prerelease">{copy.prerelease}</option>
+						</select>
+					</label>
+					<label>
+						{copy.searchLabel}
+						<input type="search" data-version-filter placeholder={copy.searchPlaceholder} autocomplete="off" />
+					</label>
+				</div>
+			)
+		}
+
+		<div data-release-root></div>
+		<p class="filter-status" data-filter-status hidden></p>
+		<button class="button" type="button" data-retry hidden>{copy.retry}</button>
+	</div>
+
+	<noscript>
+		<p class="status" data-state="error">{copy.noscript}</p>
+		<p><a href="https://github.com/Project-Outlands/Outlands/releases">{copy.githubReleases} →</a></p>
+	</noscript>
+</BaseLayout>
+
+<script>
+	import '../scripts/downloads.ts';
+</script>

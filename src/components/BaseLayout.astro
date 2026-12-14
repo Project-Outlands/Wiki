@@ -1,0 +1,59 @@
+---
+import '../styles/site.css';
+import { siteCopy, type Locale } from '../i18n/site';
+
+interface Props {
+	title: string;
+	description: string;
+	locale?: Locale;
+	mainClass?: string;
+}
+
+const { title, description, locale = 'zh-CN', mainClass = '' } = Astro.props;
+const copy = siteCopy[locale];
+const prefix = locale === 'en' ? '/en' : '';
+const path = Astro.url.pathname;
+const switchHref = path.endsWith('/404/')
+	? locale === 'en'
+		? '/404.html'
+		: '/en/404/'
+	: locale === 'en'
+		? path.replace(/^\/en(?=\/|$)/, '') || '/'
+		: `/en${path === '/' ? '/' : path}`;
+const canonical = new URL(path, Astro.site ?? 'https://otl.arcseekers.com');
+---
+
+<!doctype html>
+<html lang={copy.lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title} | Outlands</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<meta name="theme-color" content="#f3f1e8" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#171c19" media="(prefers-color-scheme: dark)" />
+	</head>
+	<body>
+		<a class="skip-link" href="#main">{copy.skip}</a>
+		<header class="site-header">
+			<a class="brand" href={`${prefix}/`} aria-label="Outlands">outlands<span>//</span></a>
+			<nav aria-label="Primary">
+				<a href={`${prefix}/`} aria-current={path === `${prefix}/` ? 'page' : undefined}>{copy.nav.home}</a>
+				<a href={`${prefix}/download/`} aria-current={path.startsWith(`${prefix}/download`) ? 'page' : undefined}>{copy.nav.download}</a>
+				<a href={locale === 'en' ? '/wiki/en/' : '/wiki/'}>{copy.nav.wiki}</a>
+				<a class="locale-switch" href={switchHref} hreflang={locale === 'en' ? 'zh-CN' : 'en'}>{copy.switchLabel}</a>
+			</nav>
+		</header>
+
+		<main id="main" class={mainClass}>
+			<slot />
+		</main>
+
+		<footer class="site-footer">
+			<p>{copy.footer}</p>
+			<p><a href="https://github.com/Project-Outlands/Outlands">github / Project-Outlands/Outlands</a></p>
+		</footer>
+	</body>
+</html>

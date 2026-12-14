@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Outlands"
+  description="Outlands is a self-contained mod loader project for Minecraft 1.12.2. Download the installer and launcher pack, or read the wiki."
+  locale="en"
+>
+  <section class="hero">
+    <p class="kicker">MINECRAFT 1.12.2 / SELF-CONTAINED LOADER</p>
+    <h1>Outlands</h1>
+    <p class="lede">A self-contained mod loader project for Minecraft 1.12.2. The build pipeline, MCP mappings, installer, and launcher pack all come from one repository.</p>
+    <div class="actions">
+      <a class="button primary" href="/en/download/">Download Outlands <span aria-hidden="true">→</span></a>
+      <a class="button" href="/wiki/en/">Read the wiki <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section class="index-section" aria-labelledby="start-title">
+    <p class="eyebrow">INDEX / 001</p>
+    <h2 id="start-title">Start here</h2>
+    <ol class="index-list">
+      <li>
+        <span class="number">01 / INSTALL</span>
+        <h3>Choose a setup</h3>
+        <p>Use the installer for a fresh setup, import the pack into Prism / MultiMC, or choose the universal JAR for manual installation.</p>
+      </li>
+      <li>
+        <span class="number">02 / READ</span>
+        <h3>Read the docs</h3>
+        <p>The wiki covers getting started, installation, and release metadata, with Chinese and English entries.</p>
+      </li>
+      <li>
+        <span class="number">03 / FOLLOW</span>
+        <h3>Track releases</h3>
+        <p>The download page reads official R2 metadata directly. GitHub Releases hosts attachments and release notes.</p>
+      </li>
+    </ol>
+  </section>
+</BaseLayout>

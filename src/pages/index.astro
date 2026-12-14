@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Outlands"
+  description="Outlands 是面向 Minecraft 1.12.2 的自包含模组加载器项目。下载安装器、整合包，或阅读 Wiki。"
+>
+  <section class="hero">
+    <p class="kicker">MINECRAFT 1.12.2 / SELF-CONTAINED LOADER</p>
+    <h1>Outlands</h1>
+    <p class="lede">一个自包含的 Minecraft 1.12.2 模组加载器项目。构建管线、MCP 映射、安装器与启动器整合包都来自同一个仓库。</p>
+    <div class="actions">
+      <a class="button primary" href="/download/">下载 Outlands <span aria-hidden="true">→</span></a>
+      <a class="button" href="/wiki/">阅读 Wiki <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section class="index-section" aria-labelledby="start-title">
+    <p class="eyebrow">INDEX / 001</p>
+    <h2 id="start-title">从这里开始</h2>
+    <ol class="index-list">
+      <li>
+        <span class="number">01 / INSTALL</span>
+        <h3>选择安装方式</h3>
+        <p>新安装使用 Installer；Prism / MultiMC 用户导入整合包；高级用户可选择通用 Jar。</p>
+      </li>
+      <li>
+        <span class="number">02 / READ</span>
+        <h3>阅读文档</h3>
+        <p>Wiki 包含开始使用、安装说明与发布元数据参考，并保留英文入口。</p>
+      </li>
+      <li>
+        <span class="number">03 / FOLLOW</span>
+        <h3>查看发布记录</h3>
+        <p>下载页直接读取官方 R2 元数据；GitHub Releases 提供附件与发布说明。</p>
+      </li>
+    </ol>
+  </section>
+</BaseLayout>
