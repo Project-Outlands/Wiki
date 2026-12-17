@@ -24,7 +24,7 @@ manifest 使用不带 `v` 的 SemVer，并记录：
 - `version`、`tag`、`channel`
 - `releasedAt`、`minecraft`、`branch`、`commit`
 - `changelog` 与 `githubRelease`
-- `artifacts` 中的 `universal`、`installer`、`mmc`
+- `artifacts` 中的 `universal`、`installer`、`mmc`；其中 `universal` 是当前 Loader 主包的历史键名
 - 每个产物的 `url`、`size`、`sha256`
 
 ## 缓存

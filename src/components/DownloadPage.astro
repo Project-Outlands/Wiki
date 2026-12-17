@@ -24,6 +24,36 @@ const description = mode === 'versions' ? copy.versionsDescription : copy.descri
 		</div>
 	</section>
 
+	{
+		mode === 'download' && (
+			<section class="artifact-guide" aria-labelledby="artifact-guide-title">
+				<h2 id="artifact-guide-title">{copy.artifactGuideTitle}</h2>
+				<dl>
+					<div>
+						<dt>{copy.installer}</dt>
+						<dd>{copy.installerDescription}</dd>
+					</div>
+					<div>
+						<dt>{copy.mmc}</dt>
+						<dd>{copy.mmcDescription}</dd>
+					</div>
+					<div>
+						<dt>{copy.universal}</dt>
+						<dd>{copy.universalDescription}</dd>
+					</div>
+					<div>
+						<dt>{copy.mdk}</dt>
+						<dd>{copy.mdkDescription}</dd>
+					</div>
+				</dl>
+				<p class="artifact-guide-note">
+					{copy.mdkNote}
+					<a href="https://github.com/Project-Outlands/MDK-Unimined/releases" target="_blank" rel="noreferrer">{copy.allMdkReleases} →</a>
+				</p>
+			</section>
+		)
+	}
+
 	<div data-download-app data-mode={mode} data-locale={locale}>
 		<p class="status" data-status role="status" aria-live="polite">{copy.loading}</p>
 

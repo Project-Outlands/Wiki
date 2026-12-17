@@ -17,6 +17,6 @@ Outlands 面向 Minecraft 1.12.2。正式版本使用 SemVer，例如 `0.13.2`�
 
 - 新安装：使用 Installer。
 - Prism / MultiMC：导入 `outlands-<version>-mmc.zip`。
-- 手动或高级安装：使用通用 Jar，并参考对应版本的发布说明。
+- 手动或高级安装：使用 Loader Jar（`universal`），并参考对应版本的发布说明。
 
 继续阅读 [安装](/wiki/installation/)。

@@ -17,6 +17,6 @@ The download page prioritizes the stable release in the `recommended` channel, t
 
 - Fresh setup: use the installer.
 - Prism / MultiMC: import `outlands-<version>-mmc.zip`.
-- Manual or advanced setup: use the universal JAR and read that release's notes.
+- Manual or advanced setup: use the Loader JAR (`universal`) and read that release's notes.
 
 Continue with [installation](/wiki/en/installation/).

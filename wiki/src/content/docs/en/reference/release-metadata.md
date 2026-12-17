@@ -24,7 +24,7 @@ A manifest uses SemVer without the `v` prefix and records:
 - `version`, `tag`, and `channel`
 - `releasedAt`, `minecraft`, `branch`, and `commit`
 - `changelog` and `githubRelease`
-- `universal`, `installer`, and `mmc` under `artifacts`
+- `universal`, `installer`, and `mmc` under `artifacts`; `universal` is the historical key for the current Loader JAR
 - `url`, `size`, and `sha256` for each artifact
 
 ## Caching

@@ -320,6 +320,49 @@ p {
 	margin-bottom: 0;
 }
 
+.artifact-guide {
+	margin-bottom: 2.5rem;
+	padding: 1.25rem;
+	border: 1px solid var(--line);
+	background: var(--paper-raised);
+}
+
+.artifact-guide h2 {
+	margin-bottom: 1rem;
+	font-size: 1.15rem;
+}
+
+.artifact-guide dl {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem 1.5rem;
+	margin: 0;
+}
+
+.artifact-guide dt {
+	margin-bottom: 0.25rem;
+	font-size: 0.82rem;
+	font-weight: 600;
+}
+
+.artifact-guide dd {
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.76rem;
+}
+
+.artifact-guide-note {
+	margin: 1.25rem 0 0;
+	padding-top: 1rem;
+	border-top: 1px solid var(--line);
+	color: var(--muted);
+	font-size: 0.74rem;
+}
+
+.artifact-guide-note a {
+	white-space: nowrap;
+}
+
 .status {
 	margin-block: 2rem;
 	color: var(--muted);
@@ -566,7 +609,8 @@ p {
 
 @media (max-width: 52rem) {
 	.index-list,
-		.artifact-grid {
+		.artifact-grid,
+		.artifact-guide dl {
 		grid-template-columns: 1fr;
 	}
 

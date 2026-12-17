@@ -37,6 +37,7 @@ interface Channel {
 
 const METADATA_BASE = import.meta.env.DEV ? '/__metadata' : 'https://updates.arcseekers.com';
 const GITHUB_RELEASES = 'https://github.com/Project-Outlands/Outlands/releases';
+const MDK_RELEASES = 'https://github.com/Project-Outlands/MDK-Unimined/releases';
 
 function element<K extends keyof HTMLElementTagNameMap>(
 	tag: K,
@@ -169,6 +170,10 @@ function artifactLabel(key: ArtifactKey, copy: DownloadCopy): { title: string; h
 	}
 }
 
+function mdkReleaseUrl(version: string): string {
+	return `${MDK_RELEASES}/tag/mdk/${encodeURIComponent(version)}`;
+}
+
 function renderArtifact(release: Release, key: ArtifactKey, copy: DownloadCopy): HTMLAnchorElement | null {
 	const artifact = release.artifacts[key];
 	if (!artifact) return null;
@@ -238,6 +243,11 @@ function renderRelease(
 	}
 
 	const links = element('div', 'release-links');
+	const mdk = element('a', '', `${copy.mdkFor} ${release.version} →`);
+	mdk.href = mdkReleaseUrl(release.version);
+	mdk.target = '_blank';
+	mdk.rel = 'noreferrer';
+	links.append(mdk);
 	const changelog = safeHttpsUrl(release.changelog);
 	if (changelog) {
 		const link = element('a', '', `${copy.changelog} →`);
@@ -342,6 +352,12 @@ function renderVersionRows(
 			link.href = href;
 			actions.append(link);
 		}
+
+		const mdk = element('a', '', `${copy.mdkShort} →`);
+		mdk.href = mdkReleaseUrl(release.version);
+		mdk.target = '_blank';
+		mdk.rel = 'noreferrer';
+		actions.append(mdk);
 
 		const changelog = safeHttpsUrl(release.changelog);
 		if (changelog) {
