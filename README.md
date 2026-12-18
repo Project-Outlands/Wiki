@@ -76,7 +76,7 @@ https://otl.arcseekers.com
 src/pages/          门户、下载页、所有版本页
 src/components/     共享布局与下载页组件
 src/scripts/        下载页原生 TypeScript（无前端框架）
-src/styles/         极简 low-tech 样式
+src/styles/         Oscean 风格样式
 wiki/               独立 Starlight 应用
 scripts/            构建输出合并
 public/             Pages headers、redirects、favicon

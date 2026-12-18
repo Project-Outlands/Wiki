@@ -2,13 +2,12 @@
 import BaseLayout from '../../components/BaseLayout.astro';
 ---
 
-<BaseLayout title="Page not found" description="The requested page does not exist." locale="en" mainClass="not-found">
-	<p class="kicker">ERROR / 404</p>
+<BaseLayout title="Page not found" description="The requested page does not exist." locale="en">
 	<h1>404</h1>
 	<p>The requested page does not exist. The link may have moved.</p>
-	<div class="actions">
-		<a class="button primary" href="/en/">Back home</a>
-		<a class="button" href="/en/download/">Download Outlands</a>
-		<a class="button" href="/wiki/en/">Read the wiki</a>
-	</div>
+	<ul>
+		<li><a href="/en/">Home</a></li>
+		<li><a href="/en/download/">Download</a></li>
+		<li><a href="/wiki/en/">Wiki</a></li>
+	</ul>
 </BaseLayout>

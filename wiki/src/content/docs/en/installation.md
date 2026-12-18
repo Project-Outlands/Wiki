@@ -44,4 +44,4 @@ Each version manifest records every artifact's `url`, `size`, and `sha256`. Expa
 
 ## MDK (Mod Development Kit)
 
-The MDK is an Unimined Gradle project for mod developers. It is released for the same Loader version, but publication can lag. It is not required to play. The download page links to the matching release for each Loader version; a 404 means that version has not been published yet. See [all MDK Releases](https://github.com/Project-Outlands/MDK-Unimined/releases) for available kits.
+The MDK is an Unimined Gradle project for mod developers. It is released for the same Loader version, but publication can lag. It is not required to play. See [all MDK Releases](https://github.com/Project-Outlands/MDK-Unimined/releases) for available kits.

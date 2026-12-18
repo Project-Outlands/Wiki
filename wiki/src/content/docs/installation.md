@@ -44,4 +44,4 @@ sha256sum outlands-<version>.jar
 
 ## MDK（模组开发包）
 
-MDK 是面向模组开发者的 Unimined Gradle 项目，与 Loader 同版本发布，但发布进度可能滞后。运行游戏不需要 MDK。下载页为每个 Loader 版本提供规整的对应 Release 链接；若返回 404，表示该版本尚未发布，可前往[全部 MDK Releases](https://github.com/Project-Outlands/MDK-Unimined/releases)查看已发布版本。
+MDK 是面向模组开发者的 Unimined Gradle 项目，与 Loader 同版本发布，但发布进度可能滞后。运行游戏不需要 MDK。可前往[全部 MDK Releases](https://github.com/Project-Outlands/MDK-Unimined/releases)查看已发布版本。

@@ -37,7 +37,7 @@ interface Channel {
 
 const METADATA_BASE = import.meta.env.DEV ? '/__metadata' : 'https://updates.arcseekers.com';
 const GITHUB_RELEASES = 'https://github.com/Project-Outlands/Outlands/releases';
-const MDK_RELEASES = 'https://github.com/Project-Outlands/MDK-Unimined/releases';
+const ARTIFACT_KEYS = ['installer', 'mmc', 'universal'] as const;
 
 function element<K extends keyof HTMLElementTagNameMap>(
 	tag: K,
@@ -159,114 +159,103 @@ async function resolveChannel(
 	}
 }
 
-function artifactLabel(key: ArtifactKey, copy: DownloadCopy): { title: string; hint: string } {
+function artifactTitle(key: ArtifactKey, copy: DownloadCopy): string {
 	switch (key) {
 		case 'installer':
-			return { title: copy.installer, hint: copy.installerHint };
+			return copy.installer;
 		case 'mmc':
-			return { title: copy.mmc, hint: copy.mmcHint };
+			return copy.mmc;
 		case 'universal':
-			return { title: copy.universal, hint: copy.universalHint };
+			return copy.universal;
 	}
 }
 
-function mdkReleaseUrl(version: string): string {
-	return `${MDK_RELEASES}/tag/mdk/${encodeURIComponent(version)}`;
-}
-
-function renderArtifact(release: Release, key: ArtifactKey, copy: DownloadCopy): HTMLAnchorElement | null {
-	const artifact = release.artifacts[key];
-	if (!artifact) return null;
-	const href = safeHttpsUrl(artifact.url);
-	if (!href) return null;
-
-	const labels = artifactLabel(key, copy);
-	const link = element('a', 'artifact');
+function externalLink(href: string, text: string): HTMLAnchorElement {
+	const link = element('a', '', text);
 	link.href = href;
-	link.setAttribute('download', '');
-	link.append(
-		element('strong', '', labels.title),
-		element('span', '', `${labels.hint} · ${formatBytes(artifact.size)}`),
-		element('span', '', `${copy.download} ↓`),
-	);
+	link.target = '_blank';
+	link.rel = 'noreferrer';
 	return link;
 }
 
+function appendLinks(target: HTMLElement, links: HTMLElement[]): void {
+	links.forEach((link, index) => {
+		if (index > 0) target.append(' · ');
+		target.append(link);
+	});
+}
+
+function releaseMeta(release: Release, copy: DownloadCopy, locale: Locale): string {
+	return `${copy.minecraft} ${release.minecraft ?? '1.12.2'} · ${copy.released} ${formatDate(release.releasedAt, locale)}`;
+}
+
+function renderArtifacts(release: Release, copy: DownloadCopy): HTMLUListElement | null {
+	const list = element('ul');
+	for (const key of ARTIFACT_KEYS) {
+		const artifact = release.artifacts[key];
+		const href = safeHttpsUrl(artifact?.url);
+		if (!artifact || !href) continue;
+		const item = element('li');
+		const link = element('a', '', artifactTitle(key, copy));
+		link.href = href;
+		link.setAttribute('download', '');
+		item.append(link, ` (${formatBytes(artifact.size)})`);
+		list.append(item);
+	}
+	return list.childElementCount > 0 ? list : null;
+}
+
 function renderHashes(release: Release, copy: DownloadCopy): HTMLElement | null {
-	const entries = (Object.keys(release.artifacts) as ArtifactKey[])
-		.map((key) => [key, release.artifacts[key]] as const)
-		.filter((entry): entry is readonly [ArtifactKey, Artifact] => !!entry[1]?.sha256);
-	if (entries.length === 0) return null;
+	const keys = ARTIFACT_KEYS.filter((key) => release.artifacts[key]?.sha256);
+	if (keys.length === 0) return null;
 
-	const details = element('details', 'hash');
+	const details = element('details');
 	details.append(element('summary', '', copy.sha256));
-
-	for (const [key, artifact] of entries) {
-		const row = element('div', 'hash-code');
-		const label = artifactLabel(key, copy).title;
-		const code = element('code', '', artifact.sha256);
-		const button = element('button', 'copy-button', copy.copy);
+	const list = element('ul');
+	for (const key of keys) {
+		const artifact = release.artifacts[key];
+		if (!artifact) continue;
+		const title = artifactTitle(key, copy);
+		const button = element('button', '', copy.copy);
 		button.type = 'button';
 		button.dataset.copy = artifact.sha256;
-		button.setAttribute('aria-label', `${copy.copy} ${label} SHA-256`);
-		row.append(element('span', '', label), code, button);
-		details.append(row);
+		button.setAttribute('aria-label', `${copy.copy} ${title} SHA-256`);
+		const item = element('li');
+		item.append(title, element('br'), element('code', '', artifact.sha256), ' ', button);
+		list.append(item);
 	}
-
+	details.append(list);
 	return details;
 }
 
 function renderRelease(
 	release: Release,
-	badge: string,
+	label: string,
 	copy: DownloadCopy,
 	locale: Locale,
 ): HTMLElement {
-	const article = element('article', 'release');
-	const head = element('div', 'release-head');
-	const heading = element('div');
-	heading.append(
+	const section = element('section');
+	section.append(
 		element('h2', '', `Outlands ${release.version}`),
-		element(
-			'p',
-			'',
-			`${copy.minecraft} ${release.minecraft ?? '1.12.2'} · ${copy.released} ${formatDate(release.releasedAt, locale)}`,
-		),
+		element('p', '', `${label} · ${releaseMeta(release, copy, locale)}`),
 	);
-	const badgeNode = element('span', `badge${badge === copy.recommended ? ' recommended' : ''}`, badge);
-	head.append(heading, badgeNode);
 
-	const artifacts = element('div', 'artifact-grid');
-	for (const key of ['installer', 'mmc', 'universal'] as const) {
-		const artifact = renderArtifact(release, key, copy);
-		if (artifact) artifacts.append(artifact);
-	}
+	const artifacts = renderArtifacts(release, copy);
+	if (artifacts) section.append(artifacts);
 
-	const links = element('div', 'release-links');
-	const mdk = element('a', '', `${copy.mdkFor} ${release.version} →`);
-	mdk.href = mdkReleaseUrl(release.version);
-	mdk.target = '_blank';
-	mdk.rel = 'noreferrer';
-	links.append(mdk);
+	const links = element('p');
+	const entries: HTMLAnchorElement[] = [];
 	const changelog = safeHttpsUrl(release.changelog);
-	if (changelog) {
-		const link = element('a', '', `${copy.changelog} →`);
-		link.href = changelog;
-		link.target = '_blank';
-		link.rel = 'noreferrer';
-		links.append(link);
-	}
-	const github = safeHttpsUrl(release.githubRelease) ?? GITHUB_RELEASES;
-	const githubLink = element('a', '', `${copy.githubRelease} →`);
-	githubLink.href = github;
-	githubLink.target = '_blank';
-	githubLink.rel = 'noreferrer';
-	links.append(githubLink);
+	if (changelog) entries.push(externalLink(changelog, copy.changelog));
+	entries.push(
+		externalLink(safeHttpsUrl(release.githubRelease) ?? GITHUB_RELEASES, copy.githubRelease),
+	);
+	appendLinks(links, entries);
+	section.append(links);
 
-	article.append(head, artifacts, links);
 	const hashes = renderHashes(release, copy);
-	if (hashes) article.append(hashes);
-	return article;
+	if (hashes) section.append(hashes);
+	return section;
 }
 
 function renderDownloadView(
@@ -277,7 +266,7 @@ function renderDownloadView(
 	copy: DownloadCopy,
 	locale: Locale,
 ): void {
-	const stack = element('div', 'release-stack');
+	const stack = element('div');
 	const primary = recommended ?? latest;
 
 	if (primary) {
@@ -285,7 +274,7 @@ function renderDownloadView(
 		if (latest && latest.version !== primary.version) {
 			stack.append(renderRelease(latest, copy.latest, copy, locale));
 		} else if (latest) {
-			stack.append(element('p', 'section-note', copy.sameLatest));
+			stack.append(element('p', '', copy.sameLatest));
 		}
 	}
 
@@ -294,14 +283,9 @@ function renderDownloadView(
 	}
 
 	if (stack.childElementCount === 0) {
-		stack.append(element('p', 'status', copy.noReleases));
+		stack.append(element('p', '', copy.noReleases));
 	}
 
-	const allVersions = element('div', 'actions');
-	const link = element('a', 'button', `${copy.allVersions} →`);
-	link.href = locale === 'en' ? '/en/download/versions/' : '/download/versions/';
-	allVersions.append(link);
-	stack.append(allVersions);
 	root.replaceChildren(stack);
 }
 
@@ -325,70 +309,40 @@ function renderVersionRows(
 		return channelMatches && searchMatches;
 	});
 
-	const list = element('ul', 'version-list');
+	const list = element('ul');
 	for (const release of filtered) {
-		const row = element('li', 'version-row');
-		const title = element('h2', '', release.version);
-		const badge = element(
-			'span',
-			`badge${release.channel === 'prerelease' ? ' recommended' : ''}`,
-			release.channel === 'stable' ? copy.stable : copy.pre,
+		const item = element('li');
+		item.append(
+			element('b', '', release.version),
+			` ${release.channel === 'stable' ? copy.stable : copy.pre} · ${releaseMeta(release, copy, locale)}`,
+			element('br'),
 		);
-		const heading = element('div');
-		heading.append(title, badge);
 
-		const meta = element(
-			'p',
-			'version-meta',
-			`${copy.minecraft} ${release.minecraft ?? '1.12.2'} · ${copy.released} ${formatDate(release.releasedAt, locale)}`,
-		);
-		const actions = element('div', 'row-actions');
-
+		const links: HTMLAnchorElement[] = [];
 		for (const key of ['installer', 'mmc'] as const) {
-			const artifact = release.artifacts[key];
-			const href = safeHttpsUrl(artifact?.url);
+			const href = safeHttpsUrl(release.artifacts[key]?.url);
 			if (!href) continue;
-			const link = element('a', '', `${artifactLabel(key, copy).title} ↓`);
+			const link = element('a', '', artifactTitle(key, copy));
 			link.href = href;
-			actions.append(link);
+			link.setAttribute('download', '');
+			links.push(link);
 		}
-
-		const mdk = element('a', '', `${copy.mdkShort} →`);
-		mdk.href = mdkReleaseUrl(release.version);
-		mdk.target = '_blank';
-		mdk.rel = 'noreferrer';
-		actions.append(mdk);
 
 		const changelog = safeHttpsUrl(release.changelog);
-		if (changelog) {
-			const link = element('a', '', `${copy.changelog} →`);
-			link.href = changelog;
-			link.target = '_blank';
-			link.rel = 'noreferrer';
-			actions.append(link);
-		}
+		if (changelog) links.push(externalLink(changelog, copy.changelog));
 
 		const github = safeHttpsUrl(release.githubRelease);
-		if (github) {
-			const link = element('a', '', 'GitHub →');
-			link.href = github;
-			link.target = '_blank';
-			link.rel = 'noreferrer';
-			actions.append(link);
-		}
+		if (github) links.push(externalLink(github, 'GitHub'));
 
-		row.append(heading, meta, actions);
-		list.append(row);
+		const actions = element('span');
+		appendLinks(actions, links);
+		item.append(actions);
+		list.append(item);
 	}
 
-	if (filtered.length === 0) list.append(element('li', 'status', copy.noMatches));
+	if (filtered.length === 0) list.append(element('li', '', copy.noMatches));
 
-	const footer = element('div', 'actions');
-	const back = element('a', 'button', `← ${copy.backToDownload}`);
-	back.href = locale === 'en' ? '/en/download/' : '/download/';
-	footer.append(back);
-
-	root.replaceChildren(list, footer);
+	root.replaceChildren(list);
 	status.textContent = interpolate(copy.showing, {
 		shown: filtered.length,
 		total: releases.length,
@@ -462,7 +416,6 @@ if (app) {
 		loading = true;
 		retry.hidden = true;
 		status.hidden = false;
-		status.dataset.state = 'loading';
 		status.textContent = copy.loading;
 		root.replaceChildren();
 
@@ -502,7 +455,6 @@ if (app) {
 					: Promise.resolve(null),
 			]);
 
-			status.dataset.state = 'ready';
 			status.hidden = true;
 			if (mode === 'versions') {
 				renderVersionsView(app, root, releases, copy, locale, status);
@@ -511,7 +463,7 @@ if (app) {
 			}
 		} catch (error) {
 			console.error(error);
-			status.dataset.state = 'error';
+			status.hidden = false;
 			status.textContent = copy.loadError;
 			retry.hidden = false;
 		} finally {

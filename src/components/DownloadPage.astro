@@ -9,53 +9,30 @@ interface Props {
 
 const { locale = 'zh-CN', mode = 'download' } = Astro.props;
 const copy = downloadCopy[locale];
+const prefix = locale === 'en' ? '/en' : '';
 const title = mode === 'versions' ? copy.versionsTitle : copy.title;
 const description = mode === 'versions' ? copy.versionsDescription : copy.description;
 ---
 
-<BaseLayout title={title} description={description} locale={locale} mainClass="download-page">
-	<section class="page-head">
-		<p class="kicker">{copy.kicker}</p>
-		<h1>{title}</h1>
-		<p class="lede">{mode === 'versions' ? copy.versionsDescription : copy.lede}</p>
-		<div class="metadata-note">
-			<p><strong>{copy.metadata}</strong> · <a href="https://updates.arcseekers.com/release-index.json" target="_blank" rel="noreferrer">release-index.json</a></p>
-			<p>{copy.metadataNote}</p>
-		</div>
-	</section>
+<BaseLayout title={title} description={description} locale={locale}>
+	<h1>{title}</h1>
+	<p>{mode === 'versions' ? copy.versionsDescription : copy.lede}</p>
 
-	{
-		mode === 'download' && (
-			<section class="artifact-guide" aria-labelledby="artifact-guide-title">
-				<h2 id="artifact-guide-title">{copy.artifactGuideTitle}</h2>
-				<dl>
-					<div>
-						<dt>{copy.installer}</dt>
-						<dd>{copy.installerDescription}</dd>
-					</div>
-					<div>
-						<dt>{copy.mmc}</dt>
-						<dd>{copy.mmcDescription}</dd>
-					</div>
-					<div>
-						<dt>{copy.universal}</dt>
-						<dd>{copy.universalDescription}</dd>
-					</div>
-					<div>
-						<dt>{copy.mdk}</dt>
-						<dd>{copy.mdkDescription}</dd>
-					</div>
-				</dl>
-				<p class="artifact-guide-note">
-					{copy.mdkNote}
-					<a href="https://github.com/Project-Outlands/MDK-Unimined/releases" target="_blank" rel="noreferrer">{copy.allMdkReleases} →</a>
-				</p>
-			</section>
-		)
-	}
+	<ul>
+		{
+			mode === 'download' ? (
+				<li><a href={`${prefix}/download/versions/`}>{copy.allVersions}</a></li>
+			) : (
+				<li><a href={`${prefix}/download/`}>{copy.backToDownload}</a></li>
+			)
+		}
+		<li>
+			<a href="https://github.com/Project-Outlands/MDK-Unimined/releases" target="_blank" rel="noreferrer">{copy.allMdkReleases}</a>
+		</li>
+	</ul>
 
 	<div data-download-app data-mode={mode} data-locale={locale}>
-		<p class="status" data-status role="status" aria-live="polite">{copy.loading}</p>
+		<p data-status role="status" aria-live="polite">{copy.loading}</p>
 
 		{
 			mode === 'versions' && (
@@ -77,13 +54,12 @@ const description = mode === 'versions' ? copy.versionsDescription : copy.descri
 		}
 
 		<div data-release-root></div>
-		<p class="filter-status" data-filter-status hidden></p>
-		<button class="button" type="button" data-retry hidden>{copy.retry}</button>
+		<button type="button" data-retry hidden>{copy.retry}</button>
 	</div>
 
 	<noscript>
-		<p class="status" data-state="error">{copy.noscript}</p>
-		<p><a href="https://github.com/Project-Outlands/Outlands/releases">{copy.githubReleases} →</a></p>
+		<p>{copy.noscript}</p>
+		<p><a href="https://github.com/Project-Outlands/Outlands/releases" target="_blank" rel="noreferrer">{copy.githubReleases}</a></p>
 	</noscript>
 </BaseLayout>
 
